@@ -1,9 +1,69 @@
 # PDF form & signature (mod_pdfsigner)
 
-Activity module: upload a PDF, place text, date, checkbox, name and signature fields on it, and let participants fill in and sign it in the browser (desktop or mobile). Each participant gets a flattened, signed PDF with a SHA-256 fingerprint; teachers can see who has signed and download the copies.
+A Moodle activity module. A teacher uploads a PDF and places fields on it in the browser: text, date, checkbox, full name and signature. Participants fill it in and draw their signature with a mouse, finger or stylus, on desktop or mobile. The server stamps the values onto the original PDF. Each participant gets their own flattened, signed PDF with a SHA-256 fingerprint. Teachers see who has signed and download the copies.
 
-Supports activity completion ("must sign"), backup and restore, course reset and the Privacy API. Requires Moodle 4.4+.
+- Requires Moodle 4.4 or later (Hooks API, `core_external`).
+- Tested on Moodle 4.5, PHP 8.3 and PostgreSQL 16.
+- Licence: GNU GPL v3 or later.
 
-Extensible through hooks (`classes/hook/`): add field types, post-process the PDF, add actions to the signed copies page. The optional **PDF signer Pro** add-on (`local_pdfsignerpro`) uses these to add initials and typed signatures, profile-prefilled fields, an audit certificate page, certificate-based digital signatures, email receipts and ZIP download.
+## Features
 
-Bundled third-party code: pdf.js 3.11.174 (Apache-2.0), see `thirdpartylibs.xml`.
+- Drag-and-drop field editor: move, resize, label and mark fields required. Arrow keys nudge a field, Delete removes it.
+- Field types:
+  - signature (drawn)
+  - full name (prefilled)
+  - text
+  - date
+  - checkbox
+- Unicode text in the PDF (FreeSans), portrait and landscape pages.
+- Per-user signed PDF with its SHA-256 fingerprint, IP address and time recorded.
+- Optional "allow signing again".
+- Signed copies page: summary of signed and still to sign, download, delete.
+- Activity completion "must sign the document", course reset, backup and restore (with or without user data), and the Privacy API.
+
+## Install
+
+1. Copy this folder to `mod/pdfsigner` in your Moodle (or use Site administration > Plugins > Install plugins with the ZIP).
+2. Visit Site administration > Notifications.
+3. Add a "PDF form & signature" activity to a course, upload a PDF, then use **Place fields**.
+
+### PDF compatibility
+
+Fields are stamped with FPDI. It ships with Moodle core in `mod/assign/feedback/editpdf/fpdi`, so nothing extra is bundled. Free FPDI reads PDF 1.4-style files. For newer PDFs (compressed cross-reference streams), set the Ghostscript path in Site administration > Server > System paths and they are converted automatically. The "Place fields" page warns the teacher if a template can't be processed.
+
+## Extending it (Hooks API)
+
+Add-on plugins extend the activity without patching it. The hooks live in `classes/hook/`:
+
+| Hook | Use it to |
+|---|---|
+| `collect_field_types` | Register field types (subclass `\mod_pdfsigner\local\fieldtype\base`) |
+| `before_pdf_output` | Change the PDF before it is saved: add pages, stamp, digitally sign |
+| `submissions_page_actions` | Add buttons to the signed copies page |
+
+The event `\mod_pdfsigner\event\submission_created` fires after every signing.
+
+The optional **PDF signer Pro** add-on (`local_pdfsignerpro`) uses these hooks to add:
+- initials and typed signatures
+- locked profile fields
+- an audit certificate page
+- certificate-based digital signatures
+- email receipts
+- ZIP download
+
+## Development
+
+```bash
+# From the Moodle root. amd/src is the source; amd/build is generated.
+npx grunt amd --root=mod/pdfsigner
+
+# PHPUnit (after php admin/tool/phpunit/cli/init.php)
+vendor/bin/phpunit mod/pdfsigner/tests/manager_test.php
+
+# Coding style (moodlehq/moodle-cs)
+phpcs --standard=moodle-extra mod/pdfsigner
+```
+
+## Third-party code
+
+pdf.js 3.11.174 (Mozilla, Apache-2.0) is bundled in `thirdparty/pdfjs`; see `thirdpartylibs.xml` and `thirdparty/pdfjs/readme_moodle.txt`.
