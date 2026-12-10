@@ -1,0 +1,160 @@
+.mod-pdfsigner-filler .pdfsigner-pages,
+.mod-pdfsigner-editor .pdfsigner-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    background: #e9ecef;
+    padding: 1rem;
+    border-radius: .5rem;
+    overflow-x: auto;
+}
+
+.pdfsigner-page {
+    position: relative;
+    max-width: 100%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+
+.pdfsigner-page canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.pdfsigner-layer {
+    position: absolute;
+    inset: 0;
+}
+
+/* Editor. */
+.mod-pdfsigner-editor.pdfsigner-placing .pdfsigner-layer {
+    cursor: crosshair;
+}
+
+.pdfsigner-field {
+    position: absolute;
+    border: 1px dashed #0f6cbf;
+    background: rgba(15, 108, 191, .12);
+    color: #0f4c81;
+    font-size: 11px;
+    line-height: 1.1;
+    overflow: hidden;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+}
+
+.pdfsigner-field.pdfsigner-type-signature {
+    background: rgba(255, 193, 7, .2);
+    border-color: #b8860b;
+    color: #6b4f00;
+}
+
+.pdfsigner-field.selected,
+.pdfsigner-field:focus {
+    border-style: solid;
+    outline: 2px solid #0f6cbf;
+    z-index: 2;
+}
+
+.pdfsigner-field .pdfsigner-caption {
+    padding: 1px 3px;
+    white-space: nowrap;
+}
+
+.pdfsigner-field .pdfsigner-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 10px;
+    height: 10px;
+    background: #0f6cbf;
+    cursor: nwse-resize;
+}
+
+/* Filler. */
+.pdfsigner-input {
+    position: absolute;
+    display: flex;
+    /* Lets the text size follow the height of the box (cqh units). */
+    container-type: size;
+}
+
+/* On small renders, keep text boxes usable even if they overlap the document a little. */
+.pdfsigner-input-text,
+.pdfsigner-input-date {
+    min-height: 22px;
+}
+
+.pdfsigner-input > input[type="text"],
+.pdfsigner-input > input[type="date"] {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #0f6cbf;
+    background: rgba(232, 242, 252, .85);
+    font-size: clamp(11px, 62cqh, 16px);
+    line-height: 1;
+    padding: 0 3px;
+    border-radius: 2px;
+}
+
+.pdfsigner-input-checkbox {
+    align-items: center;
+    justify-content: center;
+    background: rgba(232, 242, 252, .85);
+    border: 1px solid #0f6cbf;
+}
+
+.pdfsigner-input-checkbox > input {
+    width: 80%;
+    height: 80%;
+    margin: 0;
+}
+
+.pdfsigner-input-signature > button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px dashed #b8860b;
+    background: rgba(255, 243, 205, .85);
+    color: #6b4f00;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pdfsigner-input-signature > button img {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.pdfsigner-input.missing > input,
+.pdfsigner-input.missing > button,
+.pdfsigner-input-checkbox.missing {
+    box-shadow: 0 0 0 2px rgba(202, 49, 32, .6);
+}
+
+.mod-pdfsigner-filler.pdfsigner-busy {
+    opacity: .6;
+    pointer-events: none;
+}
+
+.pdfsigner-sigpad {
+    width: 100%;
+    border: 1px solid #ced4da;
+    border-bottom: 2px solid #343a40;
+    border-radius: .25rem;
+    background: #fff;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* Stick below Moodle's fixed navbar. */
+.pdfsigner-sticky {
+    position: sticky;
+    top: calc(var(--navbar-height, 60px) + .5rem);
+    z-index: 5;
+}

@@ -1,0 +1,59 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_pdfsigner/editor
+
+    Field placement editor. Behaviour lives in mod_pdfsigner/editor.
+
+    Example context (json):
+    {"config": "{}", "viewurl": "#", "types": [{"type": "signature", "name": "Signature", "pro": false}]}
+}}
+<div class="mod-pdfsigner-editor" data-region="pdfsigner-editor" data-config="{{config}}">
+    <div class="row">
+        <div class="col-lg-3 mb-3">
+            <div class="pdfsigner-sidebar pdfsigner-sticky">
+                <h4 class="h6">{{#str}}addfield, mod_pdfsigner{{/str}}</h4>
+                <p class="small text-muted">{{#str}}addfieldhelp, mod_pdfsigner{{/str}}</p>
+                <div class="d-grid gap-1 mb-3" role="group">
+                    {{#types}}
+                    <button type="button" class="btn btn-outline-secondary btn-sm text-left text-start" data-fieldtype="{{type}}">
+                        {{name}}{{#pro}} <span class="badge bg-warning text-dark badge-warning">Pro</span>{{/pro}}
+                    </button>
+                    {{/types}}
+                </div>
+                <div data-region="properties" class="card card-body p-2 mb-3" hidden>
+                    <div class="small text-muted mb-1" data-region="typename"></div>
+                    <label class="form-label small mb-0" for="pdfsigner-label">{{#str}}fieldlabel, mod_pdfsigner{{/str}}</label>
+                    <input type="text" id="pdfsigner-label" name="label" class="form-control form-control-sm mb-2" maxlength="255">
+                    <div class="form-check mb-2">
+                        <input type="checkbox" class="form-check-input" id="pdfsigner-required" name="required">
+                        <label class="form-check-label small" for="pdfsigner-required">{{#str}}required{{/str}}</label>
+                    </div>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete">{{#str}}deletefield, mod_pdfsigner{{/str}}</button>
+                </div>
+                <button type="button" class="btn btn-primary w-100 mb-2" data-action="save">{{#str}}savechanges{{/str}}</button>
+                <a class="btn btn-link w-100" href="{{viewurl}}">{{#str}}backtoactivity, mod_pdfsigner{{/str}}</a>
+                <p class="small text-muted mt-2">{{#str}}editorkeys, mod_pdfsigner{{/str}}</p>
+            </div>
+        </div>
+        <div class="col-lg-9">
+            <div class="pdfsigner-pages" data-region="pages">
+                {{> core/loading }}
+            </div>
+        </div>
+    </div>
+</div>
