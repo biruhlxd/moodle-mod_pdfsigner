@@ -20,7 +20,7 @@ namespace mod_pdfsigner\hook;
  * Lets add-ons add buttons above the submissions table (for example "Download all as ZIP").
  *
  * @package    mod_pdfsigner
- * @copyright  2026 PDF Signer contributors
+ * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[\core\attribute\label('Allows plugins to add actions to the PDF signer submissions page.')]
