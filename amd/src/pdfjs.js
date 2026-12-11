@@ -17,7 +17,7 @@
  * Loads the bundled pdf.js library (thirdparty/pdfjs) once.
  *
  * @module     mod_pdfsigner/pdfjs
- * @copyright  2026 PDF Signer contributors
+ * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

@@ -24,7 +24,7 @@ use stdClass;
  * Builds the filled and signed PDF from the template.
  *
  * @package    mod_pdfsigner
- * @copyright  2026 PDF Signer contributors
+ * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class generator {

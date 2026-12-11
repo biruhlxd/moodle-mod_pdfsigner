@@ -17,7 +17,7 @@
  * Teacher field editor: place, move, resize and label fields on the PDF.
  *
  * @module     mod_pdfsigner/editor
- * @copyright  2026 PDF Signer contributors
+ * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

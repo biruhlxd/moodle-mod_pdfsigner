@@ -22,7 +22,7 @@ use mod_pdfsigner\local\manager;
  * Tests for the manager and PDF generation.
  *
  * @package    mod_pdfsigner
- * @copyright  2026 PDF Signer contributors
+ * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_pdfsigner\local\manager
  * @covers     \mod_pdfsigner\local\generator
