@@ -34,7 +34,9 @@ class generator {
     public static function require_libs(): void {
         global $CFG;
         require_once($CFG->libdir . '/pdflib.php');
-        require_once($CFG->dirroot . '/mod/assign/feedback/editpdf/fpdi/autoload.php');
+        // Newer Moodle releases keep FPDI's autoloader in src/; older ones have it in the fpdi folder itself.
+        $fpdi = $CFG->dirroot . '/mod/assign/feedback/editpdf/fpdi';
+        require_once(file_exists($fpdi . '/src/autoload.php') ? $fpdi . '/src/autoload.php' : $fpdi . '/autoload.php');
     }
 
     /**
