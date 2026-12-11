@@ -64,7 +64,7 @@ final class manager_test extends \advanced_testcase {
         $sink = $this->redirectEvents();
 
         $submission = $manager->submit($student, [
-            $f['name']->id => 'Ána Žák',
+            $f['name']->id => 'Someone Else',
             $f['date']->id => '2026-03-01',
             $f['agree']->id => '1',
             $f['sig']->id => 'data:image/png;base64,' . self::PNG,
@@ -78,7 +78,7 @@ final class manager_test extends \advanced_testcase {
         // Two template pages, no more.
         $this->assertSame(2, preg_match_all('~/Type\s*/Page[^s]~', $content));
         $stored = json_decode($submission->data, true);
-        $this->assertSame('Ána Žák', $stored[$f['name']->id]);
+        $this->assertSame('Ána Žák', $stored[$f['name']->id], 'full name comes from the profile, not the posted value');
         $this->assertArrayNotHasKey($f['sig']->id, $stored, 'signature images are not stored outside the PDF');
 
         $events = array_filter($sink->get_events(), fn($e) => $e instanceof event\submission_created);

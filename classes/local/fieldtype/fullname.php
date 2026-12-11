@@ -40,4 +40,9 @@ class fullname extends text {
     public function get_default_value(stdClass $field, stdClass $user): string {
         return fullname($user);
     }
+
+    #[\Override]
+    public function is_locked(): bool {
+        return true;
+    }
 }
