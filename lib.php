@@ -69,6 +69,9 @@ function pdfsigner_save_template(stdClass $data): void {
  * @return array
  */
 function pdfsigner_template_options(): array {
+    global $CFG;
+    // FILE_INTERNAL is defined there; outside the settings form (scripts, imports) nothing has loaded it yet.
+    require_once($CFG->dirroot . '/repository/lib.php');
     return ['subdirs' => 0, 'maxfiles' => 1, 'accepted_types' => ['.pdf'], 'return_types' => FILE_INTERNAL];
 }
 
