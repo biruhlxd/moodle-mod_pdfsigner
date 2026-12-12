@@ -22,7 +22,7 @@ use stdClass;
  * A kind of field a teacher can place on the PDF.
  *
  * Field types are discovered through the {@see \mod_pdfsigner\hook\collect_field_types} hook,
- * so add-ons (such as the Pro edition) can contribute their own.
+ * so add-on plugins can contribute their own.
  *
  * @package    mod_pdfsigner
  * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
@@ -71,7 +71,7 @@ abstract class base {
     }
 
     /**
-     * Whether this type only exists in the Pro edition (used to badge the palette).
+     * Whether this type comes from a paid add-on (used to badge the palette).
      *
      * @return bool
      */
