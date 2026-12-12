@@ -20,7 +20,7 @@
     Field placement editor. Behaviour lives in mod_pdfsigner/editor.
 
     Example context (json):
-    {"config": "{}", "viewurl": "#", "types": [{"type": "signature", "name": "Signature", "pro": false}]}
+    {"config": "{}", "viewurl": "#", "types": [{"type": "signature", "name": "Signature", "badge": ""}]}
 }}
 <div class="mod-pdfsigner-editor" data-region="pdfsigner-editor" data-config="{{config}}">
     <div class="row">
@@ -31,7 +31,7 @@
                 <div class="d-grid gap-1 mb-3" role="group">
                     {{#types}}
                     <button type="button" class="btn btn-outline-secondary btn-sm text-left text-start" data-fieldtype="{{type}}">
-                        {{name}}{{#pro}} <span class="badge bg-warning text-dark badge-warning">Pro</span>{{/pro}}
+                        {{name}}{{#badge}} <span class="badge bg-warning text-dark badge-warning">{{badge}}</span>{{/badge}}
                     </button>
                     {{/types}}
                 </div>
