@@ -121,10 +121,12 @@ const askInputs = (html) => new Promise((resolve) => {
                 e.preventDefault();
                 return;
             }
-            result = [...form.querySelectorAll('[name]')].map((el) => ({
-                name: el.name,
-                value: el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value,
-            }));
+            result = [...form.querySelectorAll('[name]')].map((el) => {
+                if (el.type === 'checkbox') {
+                    return {name: el.name, value: el.checked ? '1' : ''};
+                }
+                return {name: el.name, value: el.value};
+            });
         });
         modal.getRoot().on(ModalEvents.hidden, () => resolve(result));
         return modal;
