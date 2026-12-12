@@ -95,9 +95,6 @@ $string['privacy:metadata:submission:timemodified'] = 'When the document was las
 $string['privacy:metadata:submission:userid'] = 'The participant who signed.';
 $string['privacy:metadata:submission:version'] = 'The version of the document that was signed.';
 $string['privacy:submissionpath'] = 'Signed document';
-$string['pro_heading'] = 'PDF form & signature Pro';
-$string['pro_info'] = 'You are using the free edition. The Pro add-on (local_pdfsignerpro) adds initials and typed signatures, profile-prefilled fields, an audit certificate page, certificate-based digital signatures (PAdES-style, verifiable in Adobe Reader), email receipts and bulk ZIP download.';
-$string['pro_installed'] = 'The Pro add-on is installed. Manage it in <a href="{$a}">its settings</a>.';
 $string['progress'] = '{$a->done} of {$a->total} required fields completed';
 $string['requestnew'] = 'Ask everyone to sign again';
 $string['required'] = 'required';

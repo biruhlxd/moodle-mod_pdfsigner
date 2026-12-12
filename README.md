@@ -1,9 +1,10 @@
 # PDF form & signature (mod_pdfsigner)
 
-A Moodle activity module. A teacher uploads a PDF and places fields on it in the browser: text, date, checkbox, full name and signature. Participants fill it in and draw their signature with a mouse, finger or stylus, on desktop or mobile. The server stamps the values onto the original PDF. Each participant gets their own flattened, signed PDF with a SHA-256 fingerprint. Teachers see who has signed and download the copies.
+A Moodle activity module. A teacher uploads a PDF and places fields on it in the browser: text, long text, date, checkbox, full name and signature. Participants fill it in and draw their signature with a mouse, finger or stylus, on desktop or mobile. The server stamps the values onto the original PDF. Each participant gets their own flattened, signed PDF with a SHA-256 fingerprint. Teachers see who has signed, download the copies and download everyone's answers as a spreadsheet.
 
-- Requires Moodle 4.4 or later (Hooks API, `core_external`). Tested on Moodle 5.3.
-- Tested on Moodle 4.5, PHP 8.3 and PostgreSQL 16.
+Typical uses: staff onboarding agreements and policy acknowledgements, self-assessments and attestations, consent and permission forms, learning and placement agreements, and declarations that must be signed before the next part of a course opens.
+
+- Requires Moodle 4.4 or later (Hooks API, `core_external`). Tested on Moodle 5.3 with PHP 8.3 and MariaDB.
 - Licence: GNU GPL v3 or later.
 
 ## Features
@@ -11,14 +12,17 @@ A Moodle activity module. A teacher uploads a PDF and places fields on it in the
 - Drag-and-drop field editor: move, resize, label and mark fields required. Arrow keys nudge a field, Delete removes it.
 - Field types:
   - signature (drawn)
-  - full name (prefilled)
+  - full name (from the profile, can't be changed)
   - text
+  - long text (several lines, for self-assessments and explanations)
   - date
   - checkbox
 - Unicode text in the PDF (FreeSans), portrait and landscape pages.
 - Per-user signed PDF with its SHA-256 fingerprint, IP address and time recorded.
 - Optional "allow signing again".
 - Signed copies page: summary of signed and still to sign, download, delete.
+- Download all answers as CSV, Excel, ODS, JSON, HTML or PDF: one row per signer, one column per field.
+- Ask everyone to sign again after the document changes. Earlier signatures count as outdated, completion is reset, and each person sees a notice and the form again. Their earlier signed copy is kept and listed next to the new one.
 - Activity completion "must sign the document", course reset, backup and restore (with or without user data), and the Privacy API.
 
 ## Install
@@ -41,15 +45,7 @@ Add-on plugins extend the activity without patching it. The hooks live in `class
 | `before_pdf_output` | Change the PDF before it is saved: add pages, stamp, digitally sign |
 | `submissions_page_actions` | Add buttons to the signed copies page |
 
-The event `\mod_pdfsigner\event\submission_created` fires after every signing.
-
-The optional **PDF signer Pro** add-on (`local_pdfsignerpro`) uses these hooks to add:
-- initials and typed signatures
-- locked profile fields
-- an audit certificate page
-- certificate-based digital signatures
-- email receipts
-- ZIP download
+The event `\mod_pdfsigner\event\submission_created` fires after every signing, and `\mod_pdfsigner\event\signatures_requested` when everyone is asked to sign again.
 
 ## Development
 
