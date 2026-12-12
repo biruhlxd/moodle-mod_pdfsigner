@@ -25,6 +25,14 @@ Typical uses: staff onboarding agreements and policy acknowledgements, self-asse
 - Ask everyone to sign again after the document changes. Earlier signatures count as outdated, completion is reset, and each person sees a notice and the form again. Their earlier signed copy is kept and listed next to the new one.
 - Activity completion "must sign the document", course reset, backup and restore (with or without user data), and the Privacy API.
 
+## Personal data
+
+For each person who signs, the activity stores the values they entered (drawn signatures only inside the PDF), the
+signed PDF, its SHA-256 fingerprint, the IP address, the time and the version of the document signed, plus earlier
+signed copies after everyone was asked to sign again. Teachers with the right capability can see and download them.
+Nothing is sent to another service. The Privacy API exports and deletes all of it per person, and course reset deletes
+it for a course.
+
 ## Install
 
 1. Copy this folder to `mod/pdfsigner` in your Moodle (or use Site administration > Plugins > Install plugins with the ZIP).

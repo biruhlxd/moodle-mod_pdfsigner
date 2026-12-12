@@ -71,12 +71,22 @@ abstract class base {
     }
 
     /**
-     * Whether this type comes from a paid add-on (used to badge the palette).
+     * Whether this type comes from an add-on edition. Kept for add-ons written for 1.0; the palette uses
+     * {@see get_badge()}.
      *
      * @return bool
      */
     public function is_pro(): bool {
         return false;
+    }
+
+    /**
+     * A short label shown next to the type in the field palette, such as the name of the add-on that provides it.
+     *
+     * @return string Empty for no badge.
+     */
+    public function get_badge(): string {
+        return '';
     }
 
     /**
@@ -153,7 +163,7 @@ abstract class base {
             'type' => $this->get_type(),
             'name' => $this->get_name(),
             'input' => $this->get_input(),
-            'pro' => $this->is_pro(),
+            'badge' => $this->get_badge(),
             'defaultw' => $w,
             'defaulth' => $h,
         ];
