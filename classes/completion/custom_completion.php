@@ -35,9 +35,13 @@ class custom_completion extends activity_custom_completion {
     public function get_state(string $rule): int {
         global $DB;
         $this->validate_rule($rule);
-        $signed = $DB->record_exists(
-            'pdfsigner_submission',
-            ['pdfsignerid' => $this->cm->instance, 'userid' => $this->userid]
+        // Only a signature of the current version counts, after everyone has been asked to sign again.
+        $signed = $DB->record_exists_sql(
+            'SELECT 1
+               FROM {pdfsigner_submission} s
+               JOIN {pdfsigner} p ON p.id = s.pdfsignerid
+              WHERE s.pdfsignerid = ? AND s.userid = ? AND s.version >= p.version',
+            [$this->cm->instance, $this->userid]
         );
         return $signed ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE;
     }

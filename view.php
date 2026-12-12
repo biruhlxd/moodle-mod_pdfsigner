@@ -50,7 +50,8 @@ $template = $manager->get_template();
 $fields = $manager->get_fields();
 $submission = $manager->get_submission($USER->id);
 $cansubmit = has_capability('mod/pdfsigner:submit', $context);
-$showfiller = $cansubmit && $template && $fields && (!$submission || ($resign && $instance->allowresubmit));
+$outdated = $submission && !$manager->is_current($submission);
+$showfiller = $cansubmit && $template && $fields && (!$submission || $outdated || ($resign && $instance->allowresubmit));
 
 if (!$showfiller) {
     // The document needs the full page width; everything else reads better narrow.
@@ -80,6 +81,13 @@ if (has_capability('mod/pdfsigner:viewsubmissions', $context)) {
     ), 'mb-3');
 }
 
+if ($showfiller && $outdated) {
+    $previous = $manager->get_submission_url($submission);
+    echo $OUTPUT->notification(get_string('signnewversion', 'mod_pdfsigner', (object)[
+        'date' => userdate($submission->timemodified),
+        'url' => $previous ? $previous->out() : '#',
+    ]), 'warning', false);
+}
 if ($showfiller) {
     $PAGE->requires->strings_for_js(['drawsignature', 'clear', 'adoptsign', 'signature', 'clicktosign', 'required',
         'progress', 'confirmsigntitle', 'confirmsign', 'signdocument', 'cannotrender'], 'mod_pdfsigner');

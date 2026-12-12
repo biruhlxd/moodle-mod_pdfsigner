@@ -82,8 +82,10 @@ const widget = (f, changed) => {
             changed();
         });
     } else {
-        control = document.createElement('input');
-        control.type = f.input === 'date' ? 'date' : 'text';
+        control = document.createElement(f.input === 'textarea' ? 'textarea' : 'input');
+        if (f.input !== 'textarea') {
+            control.type = f.input === 'date' ? 'date' : 'text';
+        }
         control.value = f.value || '';
         control.placeholder = f.label;
         control.readOnly = !!f.locked;

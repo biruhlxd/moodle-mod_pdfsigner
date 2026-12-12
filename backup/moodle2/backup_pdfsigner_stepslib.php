@@ -35,13 +35,13 @@ class backup_pdfsigner_activity_structure_step extends backup_activity_structure
         $userinfo = $this->get_setting_value('userinfo');
 
         $pdfsigner = new backup_nested_element('pdfsigner', ['id'], [
-            'name', 'intro', 'introformat', 'allowresubmit', 'completionsubmit', 'timecreated', 'timemodified']);
+            'name', 'intro', 'introformat', 'allowresubmit', 'completionsubmit', 'version', 'timecreated', 'timemodified']);
         $fields = new backup_nested_element('fields');
         $field = new backup_nested_element('field', ['id'], [
             'type', 'label', 'page', 'x', 'y', 'w', 'h', 'required', 'options', 'sortorder']);
         $submissions = new backup_nested_element('submissions');
         $submission = new backup_nested_element('submission', ['id'], [
-            'userid', 'data', 'filehash', 'ipaddress', 'timecreated', 'timemodified']);
+            'userid', 'data', 'filehash', 'ipaddress', 'version', 'timecreated', 'timemodified']);
 
         $pdfsigner->add_child($fields);
         $fields->add_child($field);
@@ -58,6 +58,7 @@ class backup_pdfsigner_activity_structure_step extends backup_activity_structure
         $pdfsigner->annotate_files('mod_pdfsigner', 'intro', null);
         $pdfsigner->annotate_files('mod_pdfsigner', 'template', null);
         $submission->annotate_files('mod_pdfsigner', 'submission', 'id');
+        $submission->annotate_files('mod_pdfsigner', 'previous', 'id');
 
         return $this->prepare_activity_structure($pdfsigner);
     }

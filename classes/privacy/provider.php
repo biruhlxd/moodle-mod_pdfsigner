@@ -48,6 +48,7 @@ class provider implements
             'data' => 'privacy:metadata:submission:data',
             'filehash' => 'privacy:metadata:submission:filehash',
             'ipaddress' => 'privacy:metadata:submission:ipaddress',
+            'version' => 'privacy:metadata:submission:version',
             'timecreated' => 'privacy:metadata:submission:timecreated',
             'timemodified' => 'privacy:metadata:submission:timemodified',
         ], 'privacy:metadata:submission');
@@ -116,13 +117,15 @@ class provider implements
                 'values' => json_decode($submission->data ?? '[]', true),
                 'filehash' => $submission->filehash,
                 'ipaddress' => $submission->ipaddress,
+                'version' => $submission->version,
                 'timecreated' => transform::datetime($submission->timecreated),
                 'timemodified' => transform::datetime($submission->timemodified),
             ];
             $subcontext = [get_string('privacy:submissionpath', 'mod_pdfsigner')];
             writer::with_context($context)
                 ->export_data($subcontext, $data)
-                ->export_area_files($subcontext, 'mod_pdfsigner', 'submission', $submission->id);
+                ->export_area_files($subcontext, 'mod_pdfsigner', 'submission', $submission->id)
+                ->export_area_files($subcontext, 'mod_pdfsigner', 'previous', $submission->id);
         }
     }
 
@@ -141,6 +144,7 @@ class provider implements
             return;
         }
         get_file_storage()->delete_area_files($context->id, 'mod_pdfsigner', 'submission');
+        get_file_storage()->delete_area_files($context->id, 'mod_pdfsigner', 'previous');
         $DB->delete_records('pdfsigner_submission', ['pdfsignerid' => $cm->instance]);
     }
 
@@ -186,6 +190,7 @@ class provider implements
         $fs = get_file_storage();
         foreach ($ids as $id) {
             $fs->delete_area_files($context->id, 'mod_pdfsigner', 'submission', $id);
+            $fs->delete_area_files($context->id, 'mod_pdfsigner', 'previous', $id);
         }
         $DB->delete_records_select('pdfsigner_submission', "pdfsignerid = :pdfsignerid AND userid $insql", $params);
     }

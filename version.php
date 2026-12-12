@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_pdfsigner';
-$plugin->version   = 2026121201;
+$plugin->version   = 2026121300;
 $plugin->requires  = 2024042200; // Moodle 4.4 (Hooks API, core_external).
 $plugin->supported = [404, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0.1';
+$plugin->release   = '1.1.0';
