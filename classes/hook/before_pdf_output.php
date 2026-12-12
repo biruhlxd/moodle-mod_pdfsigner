@@ -38,6 +38,7 @@ final class before_pdf_output {
      * @param \stdClass $user the signer
      * @param array $values cleaned values keyed by field id (signature values are PNG bytes)
      * @param \stdClass[] $fields pdfsigner_field records keyed by id
+     * @param array $extra signing dialog inputs keyed by name, see {@see sign_dialog_inputs}
      */
     public function __construct(
         /** @var \pdf the document being produced */
@@ -52,6 +53,8 @@ final class before_pdf_output {
         public readonly array $values,
         /** @var \stdClass[] field records keyed by id */
         public readonly array $fields,
+        /** @var array signing dialog inputs keyed by name */
+        public readonly array $extra = [],
     ) {
     }
 }

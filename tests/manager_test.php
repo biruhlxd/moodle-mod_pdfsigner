@@ -86,6 +86,29 @@ final class manager_test extends \advanced_testcase {
         $this->assertCount(1, $events);
     }
 
+    public function test_before_sign_hook(): void {
+        [, $student, $manager, $f] = $this->setup_activity();
+        $values = [$f['name']->id => 'X', $f['date']->id => '2026-03-01', $f['agree']->id => '1',
+            $f['sig']->id => 'data:image/png;base64,' . self::PNG];
+        $seen = null;
+        $this->redirectHook(hook\before_sign::class, function (hook\before_sign $hook) use (&$seen) {
+            $seen = $hook->extra;
+            if (empty($hook->extra['agree'])) {
+                throw new \moodle_exception('nopermissions', 'error', '', 'sign');
+            }
+        });
+
+        try {
+            $manager->submit($student, $values, ['agree' => '']);
+            $this->fail('a callback can refuse the signature');
+        } catch (\moodle_exception $e) {
+            $this->assertNull($manager->get_submission($student->id));
+        }
+        $manager->submit($student, $values, ['agree' => '1']);
+        $this->assertSame(['agree' => '1'], $seen);
+        $this->assertNotNull($manager->get_submission($student->id));
+    }
+
     public function test_required_field_missing(): void {
         [, $student, $manager, $f] = $this->setup_activity();
         $this->expectException(\moodle_exception::class);

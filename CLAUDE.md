@@ -12,7 +12,7 @@ Target: Moodle 4.4+ (`$plugin->requires = 2024042200`), PHP 8.1+. This folder is
 - `classes/local/generator.php`: opens the template with FPDI (Ghostscript fallback), draws fields, dispatches `before_pdf_output`, returns the PDF bytes.
 - `classes/local/field_types.php`: field type registry (built-ins plus the `collect_field_types` hook, cached statically; `reset_caches()` for tests).
 - `classes/local/fieldtype/*`: `base` (abstract) and `text`, `fullname`, `date`, `checkbox`, `signature`.
-- `classes/hook/*`: `collect_field_types`, `before_pdf_output`, `submissions_page_actions`. These are the public API: keep them backwards compatible.
+- `classes/hook/*`: `collect_field_types`, `before_pdf_output`, `submissions_page_actions`, `sign_dialog_inputs`, `before_sign`. These are the public API: keep them backwards compatible.
 - `classes/external/{save_fields,submit}.php`: AJAX web services, declared in `db/services.php`.
 - `classes/event/*`, `classes/privacy/provider.php`, `classes/completion/custom_completion.php`, `backup/moodle2/*`.
 - `amd/src/*.js`: ES modules (`pdfjs.js` loader and renderer, `editor.js`, `filler.js`, `signaturepad.js`). `amd/build/*` is generated: never hand-edit it.

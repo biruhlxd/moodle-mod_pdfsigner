@@ -23,6 +23,8 @@
 
 import Ajax from 'core/ajax';
 import Notification from 'core/notification';
+import ModalEvents from 'core/modal_events';
+import ModalSaveCancel from 'core/modal_save_cancel';
 import {renderDocument, place} from 'mod_pdfsigner/pdfjs';
 import {capture} from 'mod_pdfsigner/signaturepad';
 
@@ -99,6 +101,42 @@ const widget = (f, changed) => {
 };
 
 /**
+ * Confirm signing in a dialog holding the inputs add-ons added (sign_dialog_inputs hook).
+ *
+ * @param {String} html the inputs
+ * @returns {Promise<Array|null>} name/value pairs, or null when cancelled
+ */
+const askInputs = (html) => new Promise((resolve) => {
+    ModalSaveCancel.create({
+        title: str('confirmsigntitle'),
+        body: '<form><p>' + str('confirmsign') + '</p>' + html + '</form>',
+        buttons: {save: str('signdocument')},
+        removeOnClose: true,
+        show: true,
+    }).then((modal) => {
+        let result = null;
+        modal.getRoot().on(ModalEvents.save, (e) => {
+            const form = modal.getRoot()[0].querySelector('form');
+            if (!form.reportValidity()) {
+                e.preventDefault();
+                return;
+            }
+            result = [...form.querySelectorAll('[name]')].map((el) => {
+                if (el.type === 'checkbox') {
+                    return {name: el.name, value: el.checked ? '1' : ''};
+                }
+                return {name: el.name, value: el.value};
+            });
+        });
+        modal.getRoot().on(ModalEvents.hidden, () => resolve(result));
+        return modal;
+    }).catch((e) => {
+        Notification.exception(e);
+        resolve(null);
+    });
+});
+
+/**
  * Initialise.
  *
  * @param {String} selector of the filler root
@@ -138,10 +176,19 @@ export const init = async(selector) => {
     update();
 
     button.addEventListener('click', async() => {
-        try {
-            await Notification.saveCancelPromise(str('confirmsigntitle'), str('confirmsign'), str('signdocument'));
-        } catch (e) {
-            return; // Cancelled.
+        const inputs = root.querySelector('[data-region="signinputs"]');
+        let extra = [];
+        if (inputs) {
+            extra = await askInputs(inputs.innerHTML);
+            if (!extra) {
+                return; // Cancelled.
+            }
+        } else {
+            try {
+                await Notification.saveCancelPromise(str('confirmsigntitle'), str('confirmsign'), str('signdocument'));
+            } catch (e) {
+                return; // Cancelled.
+            }
         }
         button.disabled = true;
         root.classList.add('pdfsigner-busy');
@@ -151,6 +198,7 @@ export const init = async(selector) => {
                 args: {
                     cmid: config.cmid,
                     values: fields.map((f) => ({fieldid: f.id, value: filled(f) ? String(f.value) : ''})),
+                    extra,
                 },
             }])[0];
             window.location.href = M.cfg.wwwroot + '/mod/pdfsigner/view.php?id=' + config.cmid + '&signed=1';
