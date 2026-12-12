@@ -24,7 +24,6 @@
 import ModalSaveCancel from 'core/modal_save_cancel';
 import ModalEvents from 'core/modal_events';
 
-/* global M */
 
 /**
  * Drawing surface.
@@ -122,7 +121,10 @@ export class SignaturePad {
     toDataURL() {
         const {width, height} = this.canvas;
         const data = this.ctx.getImageData(0, 0, width, height).data;
-        let top = height, left = width, right = -1, bottom = -1;
+        let top = height;
+        let left = width;
+        let right = -1;
+        let bottom = -1;
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
                 if (data[(y * width + x) * 4 + 3] > 0) {

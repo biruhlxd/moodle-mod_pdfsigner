@@ -26,7 +26,6 @@ import Notification from 'core/notification';
 import {renderDocument, place} from 'mod_pdfsigner/pdfjs';
 import {capture} from 'mod_pdfsigner/signaturepad';
 
-/* global M */
 
 const str = (id, a) => M.util.get_string(id, 'mod_pdfsigner', a);
 

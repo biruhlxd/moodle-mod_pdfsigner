@@ -26,7 +26,6 @@ import Notification from 'core/notification';
 import {add as toast} from 'core/toast';
 import {renderDocument, place} from 'mod_pdfsigner/pdfjs';
 
-/* global M */
 
 let root;
 let config;

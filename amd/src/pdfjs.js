@@ -21,7 +21,6 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* global M */
 
 /** The AMD name pdf.js registers itself under. */
 const MODULE = 'pdfjs-dist/build/pdf';
