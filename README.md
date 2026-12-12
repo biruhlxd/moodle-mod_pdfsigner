@@ -2,7 +2,7 @@
 
 A Moodle activity module. A teacher uploads a PDF and places fields on it in the browser: text, date, checkbox, full name and signature. Participants fill it in and draw their signature with a mouse, finger or stylus, on desktop or mobile. The server stamps the values onto the original PDF. Each participant gets their own flattened, signed PDF with a SHA-256 fingerprint. Teachers see who has signed and download the copies.
 
-- Requires Moodle 4.4 or later (Hooks API, `core_external`).
+- Requires Moodle 4.4 or later (Hooks API, `core_external`). Tested on Moodle 5.3.
 - Tested on Moodle 4.5, PHP 8.3 and PostgreSQL 16.
 - Licence: GNU GPL v3 or later.
 
