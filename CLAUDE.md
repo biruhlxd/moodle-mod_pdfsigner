@@ -1,6 +1,6 @@
 # CLAUDE.md: mod_pdfsigner (free edition)
 
-Moodle activity module "PDF form & signature". A teacher uploads a PDF and places fields on it; participants fill in and sign in the browser; the server stamps the values onto the PDF and stores one signed copy per user. The paid add-on `local_pdfsignerpro` (separate repo) extends it **only** through the hooks below. Never make the free plugin depend on Pro.
+Moodle activity module "PDF form & signature". A teacher uploads a PDF and places fields on it; participants fill in and sign in the browser; the server stamps the values onto the PDF and stores one signed copy per user. Add-on plugins extend it **only** through the hooks below. Never make this plugin depend on an add-on.
 
 Target: Moodle 4.4+ (`$plugin->requires = 2024042200`), PHP 8.1+. This folder is the repo root, and it lives at `<moodle>/mod/pdfsigner`. Run all commands from the **Moodle root**, not from this folder.
 
