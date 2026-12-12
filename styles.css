@@ -78,7 +78,8 @@
 .pdfsigner-input {
     position: absolute;
     display: flex;
-    /* Lets the text size follow the height of the box (cqh units). */
+    /* Lets the text size follow the height of the box (cqh units); older validators do not know the property. */
+    /* stylelint-disable-next-line csstree/validator */
     container-type: size;
 }
 
@@ -94,6 +95,7 @@
     height: 100%;
     border: 1px solid #0f6cbf;
     background: rgba(232, 242, 252, .85);
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(11px, 62cqh, 16px);
     line-height: 1;
     padding: 0 3px;

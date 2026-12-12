@@ -34,6 +34,7 @@ final class manager_test extends \advanced_testcase {
     /**
      * Set up a course, a student and an activity with fields.
      *
+     * @param array $instancedata Settings of the activity, such as allowresubmit.
      * @return array
      */
     protected function setup_activity(array $instancedata = []): array {
