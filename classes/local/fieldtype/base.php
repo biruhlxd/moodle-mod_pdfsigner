@@ -71,7 +71,7 @@ abstract class base {
     }
 
     /**
-     * Whether this type comes from an add-on edition. Kept for add-ons written for 1.0; the palette uses
+     * Kept so that add-on field types written for 1.0 still load; it has no effect. The palette uses
      * {@see get_badge()}.
      *
      * @return bool
