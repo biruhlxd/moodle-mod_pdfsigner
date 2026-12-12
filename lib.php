@@ -69,6 +69,9 @@ function pdfsigner_save_template(stdClass $data): void {
  * @return array
  */
 function pdfsigner_template_options(): array {
+    global $CFG;
+    // FILE_INTERNAL is defined there; outside the settings form (scripts, imports) nothing has loaded it yet.
+    require_once($CFG->dirroot . '/repository/lib.php');
     return ['subdirs' => 0, 'maxfiles' => 1, 'accepted_types' => ['.pdf'], 'return_types' => FILE_INTERNAL];
 }
 
@@ -175,7 +178,7 @@ function pdfsigner_pluginfile($course, $cm, $context, $filearea, $args, $forcedo
         if ($itemid !== 0) {
             return false;
         }
-    } else if ($filearea === 'submission') {
+    } else if ($filearea === 'submission' || $filearea === 'previous') {
         $itemid = (int)array_shift($args);
         $submission = $DB->get_record('pdfsigner_submission', ['id' => $itemid, 'pdfsignerid' => $cm->instance]);
         if (!$submission) {
@@ -267,6 +270,7 @@ function pdfsigner_reset_userdata($data) {
         $cm = get_coursemodule_from_instance('pdfsigner', $instance->id, $data->courseid);
         if ($cm) {
             $fs->delete_area_files(context_module::instance($cm->id)->id, 'mod_pdfsigner', 'submission');
+            $fs->delete_area_files(context_module::instance($cm->id)->id, 'mod_pdfsigner', 'previous');
         }
         $DB->delete_records('pdfsigner_submission', ['pdfsignerid' => $instance->id]);
     }

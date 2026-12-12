@@ -31,6 +31,8 @@ use stdClass;
 abstract class base {
     /** Single line text input in the browser. */
     public const INPUT_TEXT = 'text';
+    /** Text area for several lines in the browser. */
+    public const INPUT_TEXTAREA = 'textarea';
     /** Date picker in the browser. */
     public const INPUT_DATE = 'date';
     /** Checkbox in the browser. */

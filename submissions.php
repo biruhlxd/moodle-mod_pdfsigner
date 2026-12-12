@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * List of signed copies.
+ * List of signed copies, the download of all answers, and asking everyone to sign again.
  *
  * @package    mod_pdfsigner
  * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
@@ -28,7 +28,9 @@ require(__DIR__ . '/../../config.php');
 
 $id = required_param('id', PARAM_INT);
 $delete = optional_param('delete', 0, PARAM_INT);
+$requestnew = optional_param('requestnew', 0, PARAM_BOOL);
 $confirm = optional_param('confirm', 0, PARAM_BOOL);
+$dataformat = optional_param('download', '', PARAM_ALPHA);
 
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'pdfsigner');
 require_login($course, false, $cm);
@@ -41,6 +43,11 @@ $baseurl = new moodle_url('/mod/pdfsigner/submissions.php', ['id' => $cm->id]);
 $PAGE->set_url($baseurl);
 $PAGE->set_title(get_string('submissions', 'mod_pdfsigner') . ': ' . format_string($manager->instance->name));
 $PAGE->set_heading(format_string($course->fullname));
+
+if ($dataformat) {
+    $manager->download_answers($dataformat);
+    exit;
+}
 
 if ($delete) {
     require_capability('mod/pdfsigner:deletesubmissions', $context);
@@ -65,46 +72,99 @@ if ($delete) {
     exit;
 }
 
+if ($requestnew) {
+    require_capability('mod/pdfsigner:managefields', $context);
+    if ($confirm && confirm_sesskey()) {
+        $manager->request_new_signatures();
+        redirect(
+            $baseurl,
+            get_string('newsignaturesrequested', 'mod_pdfsigner'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
+    }
+    echo $OUTPUT->header();
+    echo $OUTPUT->confirm(
+        get_string('confirmrequestnew', 'mod_pdfsigner'),
+        new moodle_url($baseurl, ['requestnew' => 1, 'confirm' => 1, 'sesskey' => sesskey()]),
+        $baseurl
+    );
+    echo $OUTPUT->footer();
+    exit;
+}
+
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('submissions', 'mod_pdfsigner'));
 
+$submissions = $manager->get_submissions();
+$current = array_filter($submissions, fn($s) => $manager->is_current($s));
+
+$buttons = [];
 $hook = new \mod_pdfsigner\hook\submissions_page_actions($cm, $context);
 \core\di::get(\core\hook\manager::class)->dispatch($hook);
-if ($buttons = $hook->get_buttons()) {
-    echo html_writer::div(implode(' ', array_map(fn($b) => $OUTPUT->render($b), $buttons)), 'mb-3');
+foreach ($hook->get_buttons() as $button) {
+    $buttons[] = $OUTPUT->render($button);
+}
+if ($submissions && has_capability('mod/pdfsigner:managefields', $context)) {
+    $buttons[] = $OUTPUT->render(new single_button(
+        new moodle_url($baseurl, ['requestnew' => 1]),
+        get_string('requestnew', 'mod_pdfsigner'),
+        'get'
+    ));
+}
+if ($buttons) {
+    echo html_writer::div(implode(' ', $buttons), 'mb-3 d-flex flex-wrap gap-2');
 }
 
-$userfields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
-$submissions = $DB->get_records_sql(
-    "SELECT s.*, $userfields
-       FROM {pdfsigner_submission} s
-       JOIN {user} u ON u.id = s.userid
-      WHERE s.pdfsignerid = :id
-   ORDER BY s.timemodified DESC",
-    ['id' => $manager->instance->id]
-);
-
-// Users who can sign but have not.
+// Users who can sign but have not signed the current version.
 $signers = get_enrolled_users($context, 'mod/pdfsigner:submit', 0, 'u.id', null, 0, 0, true);
-$pending = count(array_diff_key($signers, array_column($submissions, null, 'userid')));
+$pending = count(array_diff_key($signers, array_column($current, null, 'userid')));
 echo html_writer::tag('p', get_string(
     'submissionsummary',
     'mod_pdfsigner',
-    ['signed' => count($submissions), 'pending' => $pending]
+    ['signed' => count($current), 'pending' => $pending]
 ));
+if ((int)$manager->instance->version > 1) {
+    echo html_writer::tag(
+        'p',
+        get_string('currentversion', 'mod_pdfsigner', $manager->instance->version),
+        ['class' => 'text-muted small']
+    );
+}
 
 if (!$submissions) {
     echo $OUTPUT->notification(get_string('nosubmissions', 'mod_pdfsigner'), 'info');
 } else {
+    echo $OUTPUT->download_dataformat_selector(
+        get_string('downloadanswers', 'mod_pdfsigner'),
+        $baseurl->out_omit_querystring(),
+        'download',
+        ['id' => $cm->id]
+    );
     $candelete = has_capability('mod/pdfsigner:deletesubmissions', $context);
     $table = new html_table();
     $table->head = [get_string('fullname'), get_string('timesigned', 'mod_pdfsigner'),
-        get_string('filehash', 'mod_pdfsigner'), get_string('actions')];
+        get_string('status'), get_string('filehash', 'mod_pdfsigner'), get_string('actions')];
     $table->attributes['class'] = 'generaltable table-sm';
     foreach ($submissions as $s) {
         $actions = [];
         if ($url = $manager->get_submission_url($s)) {
             $actions[] = html_writer::link($url, $OUTPUT->pix_icon('t/download', '') . get_string('download'));
+        }
+        foreach ($manager->get_previous_files($s) as $file) {
+            $actions[] = html_writer::link(
+                moodle_url::make_pluginfile_url(
+                    $context->id,
+                    'mod_pdfsigner',
+                    'previous',
+                    $s->id,
+                    $file->get_filepath(),
+                    $file->get_filename(),
+                    true
+                ),
+                $OUTPUT->pix_icon('t/download', '') . s(pathinfo($file->get_filename(), PATHINFO_FILENAME)),
+                ['class' => 'text-muted']
+            );
         }
         if ($candelete) {
             $actions[] = html_writer::link(
@@ -113,9 +173,13 @@ if (!$submissions) {
                 ['class' => 'text-danger']
             );
         }
+        $status = $manager->is_current($s)
+            ? html_writer::span(get_string('statuscurrent', 'mod_pdfsigner', $s->version), 'badge bg-success text-white')
+            : html_writer::span(get_string('statusoutdated', 'mod_pdfsigner', $s->version), 'badge bg-warning text-dark');
         $table->data[] = [
             html_writer::link(new moodle_url('/user/view.php', ['id' => $s->userid, 'course' => $course->id]), fullname($s)),
             userdate($s->timemodified),
+            $status,
             html_writer::tag('code', s(substr($s->filehash, 0, 16)) . '…', ['title' => $s->filehash]),
             implode(' &nbsp; ', $actions),
         ];

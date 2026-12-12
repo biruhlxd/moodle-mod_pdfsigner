@@ -103,5 +103,6 @@ class restore_pdfsigner_activity_structure_step extends restore_activity_structu
         $this->add_related_files('mod_pdfsigner', 'intro', null);
         $this->add_related_files('mod_pdfsigner', 'template', null);
         $this->add_related_files('mod_pdfsigner', 'submission', 'pdfsigner_submission');
+        $this->add_related_files('mod_pdfsigner', 'previous', 'pdfsigner_submission');
     }
 }

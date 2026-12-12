@@ -125,6 +125,76 @@ final class manager_test extends \advanced_testcase {
         $this->assertEquals($first->id, $second->id);
     }
 
+    public function test_long_text(): void {
+        [, $student, $manager, $f] = $this->setup_activity();
+        /** @var \mod_pdfsigner_generator $gen */
+        $gen = $this->getDataGenerator()->get_plugin_generator('mod_pdfsigner');
+        $long = $gen->create_field($manager->instance, ['type' => 'longtext', 'label' => 'Strengths', 'y' => 0.5,
+            'h' => 0.1, 'w' => 0.6]);
+        $type = local\field_types::get('longtext');
+        $this->assertSame("One two\n\nThree", $type->clean_value($long, "  One \t two\r\n\n\n\nThree  "));
+        $cleaned = $type->clean_value($long, str_repeat('a', 4000));
+        $this->assertSame(local\fieldtype\longtext::MAXLENGTH, \core_text::strlen($cleaned));
+
+        $submission = $manager->submit($student, [$f['name']->id => 'X', $f['date']->id => '2026-03-01',
+            $f['agree']->id => '1', $f['sig']->id => 'data:image/png;base64,' . self::PNG,
+            $long->id => str_repeat("I can explain the safety rules to a new colleague.\n", 40)]);
+        $this->assertStringStartsWith('%PDF-', $manager->get_submission_file($submission)->get_content());
+        $stored = json_decode($submission->data, true)[$long->id];
+        $this->assertStringContainsString("safety rules to a new colleague.\nI can", $stored);
+    }
+
+    public function test_request_new_signatures(): void {
+        [, $student, $manager, $f] = $this->setup_activity(['completion' => COMPLETION_TRACKING_AUTOMATIC,
+            'completionsubmit' => 1]);
+        $values = [$f['name']->id => 'X', $f['date']->id => '2026-03-01', $f['agree']->id => '1',
+            $f['sig']->id => 'data:image/png;base64,' . self::PNG];
+        $first = $manager->submit($student, $values);
+        $completion = new completion\custom_completion($manager->cm, $student->id);
+        $this->assertSame(COMPLETION_COMPLETE, $completion->get_state('completionsubmit'));
+        $this->assertFalse($manager->can_submit($student->id));
+
+        $sink = $this->redirectEvents();
+        $manager->request_new_signatures();
+        $this->assertCount(1, array_filter($sink->get_events(), fn($e) => $e instanceof event\signatures_requested));
+        $first = $manager->get_submission($student->id);
+        $this->assertFalse($manager->is_current($first));
+        $this->assertTrue($manager->can_submit($student->id));
+        $this->assertSame(COMPLETION_INCOMPLETE, $completion->get_state('completionsubmit'));
+        $this->assertCount(0, $manager->get_previous_files($first), 'the old copy is only kept once the new one is signed');
+
+        $second = $manager->submit($student, $values);
+        $this->assertEquals($first->id, $second->id);
+        $this->assertEquals(2, $second->version);
+        $this->assertTrue($manager->is_current($second));
+        $this->assertSame(COMPLETION_COMPLETE, $completion->get_state('completionsubmit'));
+        $previous = $manager->get_previous_files($second);
+        $this->assertCount(1, $previous);
+        $this->assertStringStartsWith('Version 1 - ', reset($previous)->get_filename());
+        $this->assertSame($first->filehash, hash('sha256', reset($previous)->get_content()));
+        $this->assertFalse($manager->can_submit($student->id), 'signed the current version, so no more signing');
+
+        $manager->delete_submission($second);
+        $this->assertCount(0, $manager->get_previous_files($second));
+    }
+
+    public function test_answers_table(): void {
+        [, $student, $manager, $f] = $this->setup_activity();
+        $manager->submit($student, [$f['name']->id => 'X', $f['date']->id => '2026-03-01', $f['agree']->id => '1',
+            $f['sig']->id => 'data:image/png;base64,' . self::PNG]);
+        $manager->request_new_signatures();
+        [$columns, $rows] = $manager->get_answers_table();
+        $this->assertSame('Name (p.1)', $columns['field' . $f['name']->id]);
+        $this->assertCount(1, $rows);
+        $row = $rows[0];
+        $this->assertSame('Ána Žák', $row['fullname']);
+        $this->assertSame('Ána Žák', $row['field' . $f['name']->id]);
+        $this->assertSame('2026-03-01', $row['field' . $f['date']->id]);
+        $this->assertSame(get_string('yes'), $row['field' . $f['agree']->id]);
+        $this->assertSame(get_string('inthepdf', 'mod_pdfsigner'), $row['field' . $f['sig']->id]);
+        $this->assertSame(get_string('statusoutdated', 'mod_pdfsigner', 1), $row['status']);
+    }
+
     public function test_save_fields_clamps(): void {
         [, , $manager] = $this->setup_activity();
         $manager->save_fields([['type' => 'text', 'label' => '<b>Hi</b>', 'page' => 0, 'x' => -1, 'y' => 2,

@@ -100,6 +100,19 @@
     border-radius: 2px;
 }
 
+.pdfsigner-input > textarea {
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    border: 1px solid #0f6cbf;
+    background: rgba(232, 242, 252, .85);
+    font-size: 13px;
+    line-height: 1.3;
+    padding: 2px 3px;
+    border-radius: 2px;
+    resize: none;
+}
+
 .pdfsigner-input-checkbox {
     align-items: center;
     justify-content: center;
@@ -132,6 +145,7 @@
 }
 
 .pdfsigner-input.missing > input,
+.pdfsigner-input.missing > textarea,
 .pdfsigner-input.missing > button,
 .pdfsigner-input-checkbox.missing {
     box-shadow: 0 0 0 2px rgba(202, 49, 32, .6);
@@ -157,4 +171,12 @@
     position: sticky;
     top: calc(var(--navbar-height, 60px) + .5rem);
     z-index: 5;
+}
+
+/* A long list of field types (with add-ons) must not push Save below the window: scroll inside instead. The extra
+   room leaves the sticky footer of the activity navigation free. */
+.pdfsigner-sidebar.pdfsigner-sticky {
+    max-height: calc(100vh - var(--navbar-height, 60px) - 5.5rem);
+    overflow-y: auto;
+    padding-right: 4px;
 }

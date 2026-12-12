@@ -43,6 +43,7 @@ class field_types {
                 new fieldtype\signature(),
                 new fieldtype\fullname(),
                 new fieldtype\text(),
+                new fieldtype\longtext(),
                 new fieldtype\date(),
                 new fieldtype\checkbox(),
                 ] as $type

@@ -144,6 +144,94 @@ class manager {
     }
 
     /**
+     * All submissions, newest first, with the signer's name and identity fields.
+     *
+     * @return stdClass[]
+     */
+    public function get_submissions(): array {
+        global $DB;
+        $userfields = \core_user\fields::for_name()->with_identity($this->context, false)->get_sql('u', false, '', '', true);
+        return $DB->get_records_sql(
+            "SELECT s.*{$userfields->selects}
+               FROM {pdfsigner_submission} s
+               JOIN {user} u ON u.id = s.userid
+                    {$userfields->joins}
+              WHERE s.pdfsignerid = :id
+           ORDER BY s.timemodified DESC",
+            ['id' => $this->instance->id] + $userfields->params
+        );
+    }
+
+    /**
+     * Send every submission's answers as a spreadsheet: one row per signer, one column per field.
+     *
+     * @param string $dataformat A dataformat plugin, such as csv or excel.
+     */
+    public function download_answers(string $dataformat): void {
+        [$columns, $rows] = $this->get_answers_table();
+        $filename = clean_filename(format_string($this->instance->name, true, ['context' => $this->context])
+            . ' - ' . get_string('answers', 'mod_pdfsigner'));
+        \core\dataformat::download_data($filename, $dataformat, $columns, $rows);
+    }
+
+    /**
+     * Every submission's answers: one row per signer, one column per field.
+     *
+     * @return array [column key => heading, rows of column key => value]
+     */
+    public function get_answers_table(): array {
+        $identity = \core_user\fields::get_identity_fields($this->context, false);
+        $fields = $this->get_fields();
+        $columns = ['fullname' => get_string('fullname')];
+        foreach ($identity as $name) {
+            $columns[$name] = \core_user\fields::get_display_name($name);
+        }
+        $columns += [
+            'timesigned' => get_string('timesigned', 'mod_pdfsigner'),
+            'version' => get_string('version'),
+            'status' => get_string('status'),
+            'filehash' => get_string('filehash', 'mod_pdfsigner'),
+            'ipaddress' => get_string('ipaddress', 'mod_pdfsigner'),
+        ];
+        foreach ($fields as $field) {
+            $type = field_types::get($field->type);
+            $label = $field->label ?: ($type ? $type->get_name() : $field->type);
+            $a = ['label' => $label, 'page' => $field->page];
+            $columns['field' . $field->id] = get_string('fieldcolumn', 'mod_pdfsigner', $a);
+        }
+
+        $rows = [];
+        foreach ($this->get_submissions() as $s) {
+            $values = json_decode((string)$s->data, true) ?: [];
+            $current = $this->is_current($s);
+            $row = ['fullname' => fullname($s)];
+            foreach ($identity as $name) {
+                $row[$name] = $s->$name ?? '';
+            }
+            $row += [
+                'timesigned' => userdate($s->timemodified, get_string('strftimedatetimeshort', 'langconfig')),
+                'version' => $s->version,
+                'status' => get_string($current ? 'statuscurrent' : 'statusoutdated', 'mod_pdfsigner', $s->version),
+                'filehash' => $s->filehash,
+                'ipaddress' => $s->ipaddress,
+            ];
+            foreach ($fields as $field) {
+                $type = field_types::get($field->type);
+                $value = (string)($values[$field->id] ?? '');
+                if ($type && !$type->store_value()) {
+                    // Drawn signatures are only in the PDF.
+                    $value = get_string('inthepdf', 'mod_pdfsigner');
+                } else if ($type && $type->get_input() === fieldtype\base::INPUT_CHECKBOX) {
+                    $value = $value === '' ? get_string('no') : get_string('yes');
+                }
+                $row['field' . $field->id] = $value;
+            }
+            $rows[] = $row;
+        }
+        return [$columns, $rows];
+    }
+
+    /**
      * The signed PDF of a submission.
      *
      * @param stdClass $submission
@@ -187,7 +275,62 @@ class manager {
         if (!has_capability('mod/pdfsigner:submit', $this->context, $userid)) {
             return false;
         }
-        return !$this->get_submission($userid) || !empty($this->instance->allowresubmit);
+        $submission = $this->get_submission($userid);
+        return !$submission || !$this->is_current($submission) || !empty($this->instance->allowresubmit);
+    }
+
+    /**
+     * Whether a submission signs the current version of the document, not one from before everyone was asked to sign
+     * again.
+     *
+     * @param stdClass $submission
+     * @return bool
+     */
+    public function is_current(stdClass $submission): bool {
+        return (int)$submission->version >= (int)$this->instance->version;
+    }
+
+    /**
+     * Ask everyone to sign again, for example after the document has changed. Signed copies are kept, but count as
+     * outdated: completion is reset and each person sees the form again. When they sign, their previous copy is kept
+     * as a record.
+     */
+    public function request_new_signatures(): void {
+        global $DB;
+        $this->instance->version = (int)$this->instance->version + 1;
+        $DB->update_record('pdfsigner', (object)['id' => $this->instance->id, 'version' => $this->instance->version,
+            'timemodified' => time()]);
+
+        $completion = new \completion_info($this->cm->get_course());
+        if ($completion->is_enabled($this->cm) && $this->instance->completionsubmit) {
+            $userids = $DB->get_fieldset_select('pdfsigner_submission', 'userid', 'pdfsignerid = ?', [$this->instance->id]);
+            foreach ($userids as $userid) {
+                $completion->update_state($this->cm, COMPLETION_INCOMPLETE, $userid);
+            }
+        }
+
+        \mod_pdfsigner\event\signatures_requested::create([
+            'objectid' => $this->instance->id,
+            'context' => $this->context,
+            'other' => ['version' => $this->instance->version],
+        ])->trigger();
+    }
+
+    /**
+     * Earlier signed copies of a submission, kept when the person signed a newer version of the document.
+     *
+     * @param stdClass $submission
+     * @return \stored_file[]
+     */
+    public function get_previous_files(stdClass $submission): array {
+        return get_file_storage()->get_area_files(
+            $this->context->id,
+            'mod_pdfsigner',
+            'previous',
+            $submission->id,
+            'filename',
+            false
+        );
     }
 
     /**
@@ -236,6 +379,15 @@ class manager {
         $transaction = $DB->start_delegated_transaction();
         $submission = $this->get_submission($user->id);
         $isnew = !$submission;
+        $fs = get_file_storage();
+        if (!$isnew && !$this->is_current($submission) && ($old = $this->get_submission_file($submission))) {
+            // Signing a new version: keep the copy of the old one as a record.
+            $fs->create_file_from_storedfile([
+                'filearea' => 'previous',
+                'filename' => clean_filename(get_string('versionprefix', 'mod_pdfsigner', $submission->version)
+                    . ' - ' . $old->get_filename()),
+            ], $old);
+        }
         if ($isnew) {
             $submission = (object)[
                 'pdfsignerid' => $this->instance->id,
@@ -246,6 +398,7 @@ class manager {
         $submission->data = json_encode($stored);
         $submission->filehash = hash('sha256', $content);
         $submission->ipaddress = getremoteaddr();
+        $submission->version = (int)$this->instance->version;
         $submission->timemodified = $now;
         if ($isnew) {
             $submission->id = $DB->insert_record('pdfsigner_submission', $submission);
@@ -253,7 +406,6 @@ class manager {
             $DB->update_record('pdfsigner_submission', $submission);
         }
 
-        $fs = get_file_storage();
         $fs->delete_area_files($this->context->id, 'mod_pdfsigner', 'submission', $submission->id);
         $filename = clean_filename(format_string($this->instance->name, true, ['context' => $this->context])
             . ' - ' . fullname($user) . '.pdf');
@@ -286,13 +438,15 @@ class manager {
     }
 
     /**
-     * Delete a submission and its file.
+     * Delete a submission, its file and its previous copies.
      *
      * @param stdClass $submission
      */
     public function delete_submission(stdClass $submission): void {
         global $DB;
-        get_file_storage()->delete_area_files($this->context->id, 'mod_pdfsigner', 'submission', $submission->id);
+        $fs = get_file_storage();
+        $fs->delete_area_files($this->context->id, 'mod_pdfsigner', 'submission', $submission->id);
+        $fs->delete_area_files($this->context->id, 'mod_pdfsigner', 'previous', $submission->id);
         $DB->delete_records('pdfsigner_submission', ['id' => $submission->id]);
 
         $completion = new \completion_info($this->cm->get_course());
