@@ -99,6 +99,7 @@ class generator {
      * @param stdClass $instance
      * @param \context_module $context
      * @param stdClass $user
+     * @param array $extra signing dialog inputs keyed by name
      * @return string PDF bytes
      */
     public static function generate(
@@ -107,7 +108,8 @@ class generator {
         array $values,
         stdClass $instance,
         \context_module $context,
-        stdClass $user
+        stdClass $user,
+        array $extra = []
     ): string {
         $path = $template->copy_content_to_temp('mod_pdfsigner');
         try {
@@ -152,7 +154,7 @@ class generator {
             }
 
             \core\di::get(\core\hook\manager::class)->dispatch(
-                new before_pdf_output($pdf, $instance, $context, $user, $values, $fields)
+                new before_pdf_output($pdf, $instance, $context, $user, $values, $fields, $extra)
             );
 
             return $pdf->Output('', 'S');

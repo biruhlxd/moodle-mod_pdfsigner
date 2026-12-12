@@ -91,9 +91,12 @@ if ($showfiller && $outdated) {
 if ($showfiller) {
     $PAGE->requires->strings_for_js(['drawsignature', 'clear', 'adoptsign', 'signature', 'clicktosign', 'required',
         'progress', 'confirmsigntitle', 'confirmsign', 'signdocument', 'cannotrender'], 'mod_pdfsigner');
+    $dialog = new \mod_pdfsigner\hook\sign_dialog_inputs($cm, $context, $USER);
+    \core\di::get(\core\hook\manager::class)->dispatch($dialog);
     echo $OUTPUT->render_from_template('mod_pdfsigner/filler', [
         'config' => json_encode($manager->export_for_js($USER)),
         'resign' => (bool)$submission,
+        'signinputs' => $dialog->get_html(),
     ]);
     $PAGE->requires->js_call_amd('mod_pdfsigner/filler', 'init', ['[data-region="pdfsigner-filler"]']);
 } else if ($submission) {

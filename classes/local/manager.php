@@ -338,9 +338,10 @@ class manager {
      *
      * @param stdClass $user
      * @param array $rawvalues raw strings keyed by field id
+     * @param array $extra signing dialog inputs keyed by name
      * @return stdClass the submission record
      */
-    public function submit(stdClass $user, array $rawvalues): stdClass {
+    public function submit(stdClass $user, array $rawvalues, array $extra = []): stdClass {
         global $DB;
 
         if (!$this->can_submit($user->id)) {
@@ -373,7 +374,11 @@ class manager {
             }
         }
 
-        $content = generator::generate($template, $fields, $values, $this->instance, $this->context, $user);
+        \core\di::get(\core\hook\manager::class)->dispatch(
+            new \mod_pdfsigner\hook\before_sign($this->instance, $this->context, $user, $extra)
+        );
+
+        $content = generator::generate($template, $fields, $values, $this->instance, $this->context, $user, $extra);
 
         $now = time();
         $transaction = $DB->start_delegated_transaction();

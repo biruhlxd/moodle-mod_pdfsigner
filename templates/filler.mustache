@@ -20,7 +20,7 @@
     The fill and sign view. Pages and inputs are drawn by mod_pdfsigner/filler.
 
     Example context (json):
-    {"config": "{}", "resign": false}
+    {"config": "{}", "resign": false, "signinputs": ""}
 }}
 <div class="mod-pdfsigner-filler" data-region="pdfsigner-filler" data-config="{{config}}">
     <div class="pdfsigner-toolbar d-flex align-items-center flex-wrap gap-3 mb-3 p-2 border rounded bg-light pdfsigner-sticky">
@@ -29,6 +29,7 @@
             {{#resign}}{{#str}}signagain, mod_pdfsigner{{/str}}{{/resign}}{{^resign}}{{#str}}signdocument, mod_pdfsigner{{/str}}{{/resign}}
         </button>
     </div>
+    {{#signinputs}}<template data-region="signinputs">{{{signinputs}}}</template>{{/signinputs}}
     <div class="pdfsigner-pages" data-region="pages">
         {{> core/loading }}
     </div>

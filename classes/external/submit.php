@@ -44,6 +44,11 @@ class submit extends external_api {
                 // Raw: each field type validates its own value (signatures are PNG data URLs).
                 'value' => new external_value(PARAM_RAW, 'Value'),
             ]), 'Values', VALUE_DEFAULT, []),
+            'extra' => new external_multiple_structure(new external_single_structure([
+                'name' => new external_value(PARAM_ALPHANUMEXT, 'Input name'),
+                // Raw: the add-on that added the input validates it (it may be a password).
+                'value' => new external_value(PARAM_RAW, 'Value'),
+            ]), 'Signing dialog inputs', VALUE_DEFAULT, []),
         ]);
     }
 
@@ -52,13 +57,14 @@ class submit extends external_api {
      *
      * @param int $cmid
      * @param array $values
+     * @param array $extra
      * @return array
      */
-    public static function execute(int $cmid, array $values): array {
+    public static function execute(int $cmid, array $values, array $extra = []): array {
         global $USER;
-        ['cmid' => $cmid, 'values' => $values] = self::validate_parameters(
+        ['cmid' => $cmid, 'values' => $values, 'extra' => $extra] = self::validate_parameters(
             self::execute_parameters(),
-            ['cmid' => $cmid, 'values' => $values]
+            ['cmid' => $cmid, 'values' => $values, 'extra' => $extra]
         );
         $manager = manager::from_cmid($cmid);
         self::validate_context($manager->context);
@@ -68,7 +74,7 @@ class submit extends external_api {
         foreach ($values as $v) {
             $raw[$v['fieldid']] = $v['value'];
         }
-        $submission = $manager->submit($USER, $raw);
+        $submission = $manager->submit($USER, $raw, array_column($extra, 'value', 'name'));
         return [
             'submissionid' => (int)$submission->id,
             'filehash' => $submission->filehash,

@@ -52,6 +52,8 @@ Add-on plugins extend the activity without patching it. The hooks live in `class
 | `collect_field_types` | Register field types (subclass `\mod_pdfsigner\local\fieldtype\base`) |
 | `before_pdf_output` | Change the PDF before it is saved: add pages, stamp, digitally sign |
 | `submissions_page_actions` | Add buttons to the signed copies page |
+| `sign_dialog_inputs` | Add inputs (for example a statement to agree to) to the dialog shown before signing |
+| `before_sign` | Check those inputs and refuse the signature by throwing a `moodle_exception` |
 
 The event `\mod_pdfsigner\event\submission_created` fires after every signing, and `\mod_pdfsigner\event\signatures_requested` when everyone is asked to sign again.
 
